@@ -1616,6 +1616,13 @@ def _h_campaign_send(payload):
     # gate final: reler a thread ANTES de enviar — resposta interrompe a sequência
     if contato_d.get("thread"):
         externas = sync.check_thread_via_gws(contato_d["thread"], email)
+        dono_thread = sync._thread_identity(contato_d["thread"])[0]
+        outra_caixa = bool(dono_thread) and dono_thread != (sender or {}).get("email", "").lower()
+        if externas is None and outra_caixa:
+            # Thread de outro remetente: o envio abre thread nova na caixa da campanha e a
+            # resposta já é barrada por contacts.respondeu em pode_enviar.
+            log(f"thread {contato_d['thread']} é de {dono_thread}, não verificável — segue em thread nova")
+            externas = 0
         if externas is None:
             c.close()
             raise RuntimeError("não consegui verificar a thread antes do envio")
