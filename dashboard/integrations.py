@@ -54,6 +54,7 @@ SOURCES = {"catalogo"}
 SCHEMA_VERSIONS = {1}
 # Ordem das etapas: só avança (eventos atrasados ou fora de ordem não regridem).
 STAGES = {
+    "catalog.brief_requested": ("briefing", 0),
     "catalog.quote_requested": ("orcamento", 1),
     "catalog.delivery_submitted": ("entrega_em_analise", 2),
     "catalog.delivery_approved": ("entrega_aprovada", 3),

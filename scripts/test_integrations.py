@@ -94,6 +94,23 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual((contact["email"], contact["origem"], contact["tags"]),
                          ("ana@cliente-a.test", "catalogo", "catalogo_comprador"))
 
+    def test_briefing_cria_uma_unica_oportunidade(self):
+        body = event(event_id="catalogo:brief:7:requested",
+                     type="catalog.brief_requested", source_entity="brief",
+                     source_entity_id="7", budget_id=None,
+                     signals={"currency": "BRL", "locale": "pt",
+                              "payer_country": "US", "destinations": ["BR"]})
+        first = send(body)
+        replay = send(body)
+        self.assertTrue(replay["duplicate"])
+        self.assertEqual(first["opportunity_id"], replay["opportunity_id"])
+        self.assertEqual(len(q("SELECT * FROM integration_events")), 1)
+        opportunities = q("SELECT * FROM opportunities")
+        self.assertEqual(len(opportunities), 1)
+        opp = opportunities[0]
+        self.assertEqual((opp["opportunity_key"], opp["stage"], opp["budget_id"]),
+                         ("catalogo:brief:7", "briefing", None))
+
     def test_assinatura_invalida_vencida_e_integracao_desligada(self):
         body = event()
         for sig, secret, code in [("t=1,v1=00", SECRET, "assinatura_invalida"),
